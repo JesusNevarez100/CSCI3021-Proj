@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java Web Starter</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { display: grid; min-height: 100vh; margin: 0; place-items: center; background: #10233f; color: #f7f9fc; }
+    main { width: min(42rem, calc(100% - 3rem)); padding: 2.5rem; border: 1px solid #ffffff30; border-radius: 1rem; background: #ffffff12; box-shadow: 0 1rem 3rem #0005; }
+    h1 { margin-top: 0; font-size: clamp(2rem, 7vw, 4rem); }
+    button { padding: .8rem 1rem; border: 0; border-radius: .5rem; background: #67e8f9; color: #082f49; font-weight: 700; cursor: pointer; }
+    #result { min-height: 1.5rem; color: #a5f3fc; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>CSCI 3021</p>
+    <h1>Java Web Starter</h1>
+    <p>This page is served by Java. The button calls a JSON endpoint on the same server.</p>
+    <button id="helloButton" type="button">Call the Java API</button>
+    <p id="result" aria-live="polite"></p>
+  </main>
+  <script>
+    document.querySelector('#helloButton').addEventListener('click', async () => {
+      const result = document.querySelector('#result');
+      result.textContent = 'Loading…';
+      try {
+        const response = await fetch('/api/hello');
+        const data = await response.json();
+        result.textContent = data.message;
+      } catch (error) {
+        result.textContent = 'Could not reach the server.';
+      }
+    });
+  </script>
+</body>
+</html>
