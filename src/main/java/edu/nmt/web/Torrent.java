@@ -1,15 +1,23 @@
 package edu.nmt.web;
 
+/*
+    Represents the torrent listing and its associated metadata.
+    Stores the info retrieved from or submitted to the database.
+*/
 public class Torrent {
     private int id;
     private String title;
     private String description;
     private String category;
     private long fileSizeBytes;
+    // Unique identifier used to identify the torrent's contents.
     private String infoHash;
+    // Magnet URI used to access the torrent through a compatible client.
     private String magnetUri;
+    // Original URL associated with the torrent listing, if available.
     private String sourceUrl;
     private String verificationStatus;
+    private String createdAt;
 
     public Torrent() {
     }
@@ -84,5 +92,13 @@ public class Torrent {
 
     public void setVerificationStatus(String verificationStatus) {
         this.verificationStatus = verificationStatus;
+    }
+
+    public String getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
     }
 }
