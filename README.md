@@ -24,3 +24,6 @@ PORT=3000 ./run.sh
 - `src/main/resources/static/index.html` is the browser interface.
 - `run.sh` compiles the Java source, copies the web resource, and starts the server.
 - `build/` is generated when the project runs and is intentionally ignored by Git.
+
+## Documentation
+1. 

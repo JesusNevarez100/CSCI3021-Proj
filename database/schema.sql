@@ -27,3 +27,15 @@ CREATE TABLE IF NOT EXISTS torrents (
         )
     )
 );
+
+CREATE TABLE If NOT EXISTS agent_log (
+	log_id INTEGER PRIMARY KEY AUTOINCREMENT, 
+	user_id INTEGER NOT NULL, 
+	
+	tool_name TEXT NOT NULL, 
+	
+	agent_input TEXT NOT NULL, 
+	agent_output TEXT NOT NULL, 
+	
+	timestamp TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+); 
