@@ -43,15 +43,48 @@ The torrents table will store information about individual torrent listings. Thi
 
 
 ### JDBC Connection Details
+#### How to Run the Backend
 
+The backend is developed using Java 21, Maven, Apache Tomcat 11, and SQLite. The application is packaged as a WAR file using Maven and deployed to an Apache Tomcat server.
+
+#### Database and JDBC Configuration
+
+The project uses SQLite as its relational database. Unlike a traditional database server, SQLite stores its data in a local database file, so no database host, port, username, or password is required.
+
+- Database system: SQLite
+- Database name: torrent.db
+- Database file location: database/torrent.db within the project (the application currently uses an absolute filesystem path configured in DatabaseConnection.java).
+- JDBC driver: Xerial SQLite JDBC (org.xerial:sqlite-jdbc)
+- JDBC URL: jdbc:sqlite:/absolute/path/to/torrent.db
+
+Database password: Not applicable. SQLite does not require a database password in the current configuration.
+
+The database connection is established through the DatabaseConnection.java class, which is responsible for creating JDBC connections and enabling SQLite foreign-key enforcement.
+
+#### Backend Deployment
+
+The project uses Maven to build the application into a WAR file. The resulting TorrentWebsite.war file is deployed to the Apache Tomcat webapps directory. Tomcat hosts the application and handles incoming servlet requests.
+
+#### API Keys and External Services
+
+The project will use Google Gemini as the intended LLM provider for the agentic AI functionality. The API integration and configuration must be documented separately once implemented.
+
+LLM provider: Google Gemini (planned).
+
+API key location: To be specified once implemented. 
 
 ### Table of Servlets, URL's, HTTP methods, and Agent Tools
 
+| Servlet | URL | HTTP Method | Agent Tool Implemented(planned) |
+|---|---|---|---|
+| `SearchTorrentServlet` | `/api/tools/torrents/search` | `GET` | Search for torrents using a search query |
+| `GetTorrentServlet` | `/api/tools/torrents/{id}` | `GET` | Retrieve detailed information about a specific torrent |
+| `SaveTorrentServlet` | `/api/tools/torrents/save` | `POST` | Save a torrent to the authenticated user's saved-torrent list |
 
 ### Project Contributions
 
 #### Contributions: Juan De la Riva
-At the time of the Project Milestone(11-13-26) I have implemented most of the Database related content involved in the project. This includes the database files(torrent.db), the tables that exist in the database, DatabaseConnection.java to connect to database, DatabaseConnectionTest.java to test the connection, and Torrent.java to represent torrent listing information. 
+At the time of the Project Milestone(11-13-26) I have implemented most of the Database related content involved in the project. This includes the database files(torrent.db), the tables that exist in the database, DatabaseConnection.java to connect to database, DatabaseConnectionTest.java to test the connection, and Torrent.java to represent torrent listing information. Additionally completed the minimum three Tool Endpoints in the form of GetTorrentServlet, SearchTorrentServlet, DatabaseConnection, and SaveTorrentServlet. 
 
 #### Contributions: Aiden Dor
 
