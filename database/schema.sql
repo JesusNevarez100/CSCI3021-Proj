@@ -50,4 +50,16 @@ CREATE TABLE IF NOT EXISTS user_info (
 	created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, 
 	
 	role TEXT NOT NULL DEFAULT 'user'
-) 
+);
+
+CREATE TABLE IF NOT EXISTS saved_torrents (
+    saved_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    torrent_id INTEGER NOT NULL,
+    saved_at TEXT DEFAULT CURRENT_TIMESTAMP,
+
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (torrent_id) REFERENCES torrents(torrent_id),
+
+    UNIQUE (user_id, torrent_id)
+);

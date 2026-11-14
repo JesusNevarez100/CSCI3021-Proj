@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Explore openly distributed files and see what to check before downloading.">
+<title>OpenRelay — Open file discovery</title>
+<style>
+:root{color-scheme:dark;--bg:#101417;--panel:#171d21;--line:#2c373c;--ink:#edf4f2;--muted:#a5b7b7;--mint:#91f4cd;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;font:16px/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}a{color:inherit}button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:4px}[hidden]{display:none!important}
+.wrap{width:min(1120px,calc(100% - 48px));margin:auto}.top{border-bottom:1px solid var(--line)}.top .wrap,footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:19px}.brand{text-decoration:none;font-size:1.18rem;font-weight:800;letter-spacing:-.035em}.brand b{color:var(--mint);margin-right:8px;font-family:var(--mono)}nav{display:flex;gap:24px}nav a{color:var(--muted);text-decoration:none;font-size:.88rem}nav a:hover,.text-link:hover{color:var(--mint)}.mono{font:700 .72rem/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--mint)}.github-link{border:1px solid var(--line);border-radius:20px;padding:5px 10px;color:var(--muted);white-space:nowrap;text-decoration:none}.github-link:hover{color:var(--mint);border-color:var(--mint)}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:32px;padding-block:76px 62px}.hero h1{font-size:clamp(2.7rem,6.5vw,5.65rem);line-height:.99;letter-spacing:-.072em;margin:14px 0 22px}.hero h1 span{color:var(--mint);display:block}.lede{font-size:1.08rem;color:var(--muted);max-width:45ch;margin:0 0 26px}.cta{display:inline-block;background:var(--mint);color:#10211b;text-decoration:none;font-weight:800;border-radius:7px;padding:11px 17px}.cta:hover{background:#baffea}.visual{position:relative;min-width:0;background:radial-gradient(ellipse at center,#203e37 0%,#151f21 70%);border:1px solid var(--line);border-radius:14px;overflow:hidden;padding:14px}.visual svg{display:block;width:100%;height:auto}.caption{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.64rem}
+.catalog{border-top:1px solid var(--line);padding-block:39px 58px;scroll-margin-top:12px}h2{font-size:clamp(1.85rem,4vw,2.7rem);line-height:1.1;letter-spacing:-.05em;margin:6px 0 10px}.sub{color:var(--muted);margin:0 0 21px}.controls{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}.search{flex:1 1 240px;max-width:390px}.search label{display:block;margin-bottom:5px}.search input{width:100%;padding:10px 12px;background:var(--panel);border:1px solid #435158;border-radius:7px;color:var(--ink)}.chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{border:1px solid #435158;background:transparent;color:var(--ink);padding:8px 12px;border-radius:7px;font-size:.86rem}.chips button[aria-pressed=true]{background:#23433a;color:var(--mint);border-color:#629b88}.count{margin:13px 0;color:var(--muted);font-size:.85rem}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start}.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:17px}.card h3{margin:9px 0 5px;font-size:1.18rem;letter-spacing:-.025em}.card p{color:var(--muted);margin:0 0 12px;font-size:.9rem}.card .meta{min-height:2.9em}.card details{border-top:1px solid var(--line);padding-top:10px}.card summary{color:var(--mint);cursor:pointer;font-size:.86rem;font-weight:700}.card details p{margin:9px 0 0}.badge{display:inline-block;background:#223732;padding:4px 8px;border-radius:4px}
+.guide{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;padding:26px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:48px}.guide ol{margin:0;padding-left:22px;color:var(--muted)}.guide li{padding:4px 0}.guide strong{color:var(--ink)}footer{border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}.skip{position:absolute;left:12px;top:12px;transform:translateY(-150%);z-index:2}.skip:focus{transform:none}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-block:45px 34px}.visual{max-width:440px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.guide{grid-template-columns:1fr;gap:12px}}
+@media(max-width:475px){.wrap{width:calc(100% - 32px)}.top .wrap{gap:10px}.top nav{order:3;width:100%}.cards{grid-template-columns:1fr}.card .meta{min-height:0}.guide{padding:19px}}
+</style>
+</head>
+<body>
+<a class="skip cta" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><b aria-hidden="true">◈</b>OpenRelay</a>
+<nav aria-label="Main"><a href="#catalog">Browse files</a><a href="#guide">Download guide</a></nav>
+<a class="mono github-link" href="https://github.com/JesusNevarez100/CSCI3031-Proj">GitHub <span aria-hidden="true">↗</span></a>
+</div></header>
+<main class="wrap" id="main">
+<section class="hero" aria-labelledby="title">
+<div>
+<p class="mono">01 / Open file discovery</p>
+<h1 id="title">Find open files.<span>Know what’s inside.</span></h1>
+<p class="lede">Explore torrents for openly distributed software and media. Review the file type, source, and what to check before you download.</p>
+<a class="cta" href="#catalog">Browse sample catalog <span aria-hidden="true">↘</span></a>
+</div>
+<div class="visual" aria-hidden="true">
+<div class="caption mono"><span>Relay map</span><span>Fig. 01</span></div>
+<svg viewBox="0 0 400 278" fill="none">
+<defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" stroke="#8cebc5" stroke-opacity=".12"/></pattern></defs>
+<path fill="url(#grid)" d="M0 13h400v252H0z"/>
+<circle cx="200" cy="139" r="104" stroke="#528773" stroke-dasharray="3 7"/>
+<circle cx="200" cy="139" r="67" stroke="#528773"/>
+<path d="M78 70l122 69 122-69M78 208l122-69 122 69M200 35v208" stroke="#74bba2" stroke-opacity=".78"/>
+<path d="M200 101l38 38-38 38-38-38z" fill="#91f4cd"/><path d="M200 122l17 17-17 17-17-17z" fill="#18322a"/>
+<g fill="#18322a" stroke="#91f4cd" stroke-width="2"><circle cx="78" cy="70" r="8"/><circle cx="322" cy="70" r="8"/><circle cx="78" cy="208" r="8"/><circle cx="322" cy="208" r="8"/><circle cx="200" cy="35" r="5"/><circle cx="200" cy="243" r="5"/></g>
+</svg>
+<div class="caption mono"><span>Peer-to-peer</span><span>Discovery / metadata</span></div>
+</div>
+</section>
+<section class="catalog" id="catalog" aria-labelledby="catalog-title">
+<p class="mono">02 / Explore</p>
+<h2 id="catalog-title">Sample catalog</h2>
+<p class="sub">Try searching or filtering these examples. Listings are illustrative and have no live download links.</p>
+<div class="controls">
+<div class="search"><label class="mono" for="search">Search listings</label><input id="search" type="search" placeholder="Try Linux, ISO, or Blender" autocomplete="off"></div>
+<div class="chips" role="group" aria-label="Filter by category">
+<button type="button" data-filter="all" aria-pressed="true">All files</button>
+<button type="button" data-filter="linux" aria-pressed="false">Linux</button>
+<button type="button" data-filter="media" aria-pressed="false">Media</button>
+<button type="button" data-filter="data" aria-pressed="false">Data</button>
+</div>
+</div>
+<p id="count" class="count" role="status">3 listings</p>
+<div class="cards">
+<article class="card" data-category="linux">
+<span class="mono badge">Linux</span><h3>Debian installer</h3>
+<p class="meta">ISO image · 64-bit Linux</p>
+<details><summary>View details</summary><p><strong>Source to check:</strong> Debian Project.</p><p>Match the installer architecture and verify the image against Debian’s published checksum.</p></details>
+</article>
+<article class="card" data-category="media">
+<span class="mono badge">Media</span><h3>Big Buck Bunny</h3>
+<p class="meta">Video · Open animated short</p>
+<details><summary>View details</summary><p><strong>Source to check:</strong> Blender Foundation.</p><p>Compare the file format with the publisher’s release and review the license before sharing.</p></details>
+</article>
+<article class="card" data-category="data">
+<span class="mono badge">Data</span><h3>Wikipedia snapshot</h3>
+<p class="meta">Archive · Offline encyclopedia</p>
+<details><summary>View details</summary><p><strong>Source to check:</strong> Wikimedia.</p><p>Check the language, snapshot date, and storage requirements before opening an archive.</p></details>
+</article>
+</div>
+<p id="empty" class="sub" hidden>Try a different search or choose another category.</p>
+</section>
+<section class="guide" id="guide" aria-labelledby="guide-title">
+<div><span class="mono">03 / Download guide</span><h2 id="guide-title">Before you download</h2><p class="sub">Listing metadata helps you make a decision. It can’t guarantee a file is safe.</p></div>
+<ol><li><strong>Find the original publisher.</strong> Confirm that it authorizes distribution.</li><li><strong>Check the file details.</strong> Compare the format and version with the publisher’s release.</li><li><strong>Verify the download.</strong> Use a published checksum or signature when available.</li></ol>
+</section>
+</main>
+<footer><div class="wrap"><span>OpenRelay · CSCI 3021 project</span><a class="text-link" href="#main">Back to top ↑</a></div></footer>
+<script>
+const search = document.querySelector('#search');
+const filters = [...document.querySelectorAll('[data-filter]')];
+const cards = [...document.querySelectorAll('[data-category]')];
+const count = document.querySelector('#count');
+const empty = document.querySelector('#empty');
+let category = 'all';
+
+function updateCatalog() {
+  const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  let visible = 0;
+  for (const card of cards) {
+    const text = card.textContent.toLowerCase();
+    const matches = (category === 'all' || card.dataset.category === category)
+      && terms.every(term => text.includes(term));
+    card.hidden = !matches;
+    if (matches) visible++;
+  }
+  count.textContent = visible + (visible === 1 ? ' listing' : ' listings');
+  empty.hidden = visible !== 0;
+}
+
+search.addEventListener('input', updateCatalog);
+for (const button of filters) {
+  button.addEventListener('click', () => {
+    category = button.dataset.filter;
+    for (const filter of filters) filter.setAttribute('aria-pressed', String(filter === button));
+    updateCatalog();
+  });
+}
+updateCatalog();
+</script>
+</body>
+</html>
