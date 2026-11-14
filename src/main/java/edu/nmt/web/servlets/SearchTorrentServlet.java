@@ -34,7 +34,7 @@ public class SearchTorrentServlet extends HttpServlet {
         HttpSession session = request.getSession(false);
 
         if (session == null ||
-                session.getAttribute("user_id") == null) {
+                session.getAttribute("userId") == null) {
 
             response.setStatus(401);
 

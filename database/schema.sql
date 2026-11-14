@@ -58,8 +58,8 @@ CREATE TABLE IF NOT EXISTS saved_torrents (
     torrent_id INTEGER NOT NULL,
     saved_at TEXT DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (user_id) REFERENCES users(user_id),
-    FOREIGN KEY (torrent_id) REFERENCES torrents(torrent_id),
+    FOREIGN KEY (user_id) REFERENCES user_info(user_id),
+    FOREIGN KEY (torrent_id) REFERENCES torrents(id),
 
     UNIQUE (user_id, torrent_id)
 );

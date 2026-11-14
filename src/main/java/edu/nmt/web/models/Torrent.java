@@ -1,4 +1,4 @@
-package edu.nmt.web;
+package edu.nmt.web.models;
 
 /*
     Represents the torrent listing and its associated metadata.
