@@ -1,4 +1,16 @@
 build/
+target/
 .idea/
 *.iml
 .DS_Store
+
+# API keys and configuration
+*.key
+*.api
+api.key
+api_config.json
+config/credentials.json
+
+# IDE files
+.idea/
+*.iml

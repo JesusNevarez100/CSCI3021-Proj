@@ -1,8 +1,15 @@
-edu/nmt/web/Main.class
+edu/nmt/web/services/AgenticAiService.class
 edu/nmt/web/servlets/SaveTorrentServlet.class
 edu/nmt/web/servlets/TestLoginServlet.class
 edu/nmt/web/DatabaseConnectionTest.class
+edu/nmt/web/servlets/CheckTorrentSafetyServlet.class
+edu/nmt/web/servlets/SearchTorrentServlet.class
+edu/nmt/web/servlets/AgenticAiController.class
+edu/nmt/web/services/AgenticAiService$1.class
+edu/nmt/web/Main.class
 edu/nmt/web/models/Torrent.class
 edu/nmt/web/DatabaseConnection.class
 edu/nmt/web/servlets/GetTorrentServlet.class
-edu/nmt/web/servlets/SearchTorrentServlet.class
+edu/nmt/web/llm/GeminiClient.class
+edu/nmt/web/utils/ConfigLoader.class
+edu/nmt/web/utils/AgentLogWriter.class
