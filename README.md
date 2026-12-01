@@ -5,7 +5,7 @@ OpenRelay is a Java 21 servlet application packaged as a Maven WAR and deployed 
 ## Run everything
 
 1. Install Docker Engine and the Docker Compose v2 plugin.
-2. Run `./run.sh`. On first startup it creates `.env`, generates a strong qBittorrent password, and starts the stack.
+2. Run `./run.sh`. On first startup it creates `.env`, you must view the docker logs to view the temporary QBittorrent password, and set it in the web interface to what is in the `.env` file.
 3. Add your OpenRouter key as `OPENROUTER_API_KEY=...` in `.env`. Set `OPENROUTER_MODEL` to a model that supports tool calling (see [OpenRouter's tool-capable models](https://openrouter.ai/models?supported_parameters=tools)), then restart the web service (`docker compose up -d --force-recreate web`).
 
    ```sh
@@ -51,8 +51,7 @@ curl -b cookies.txt -H 'Content-Type: application/json' \
 
 When the agent's response includes a labeled `Identifier: ...` field, the page also displays a **Download** button for that item. Selecting it calls the same authenticated `/api/archive/download` endpoint directly; the server re-fetches metadata and enforces the rights policy before submitting the torrent to qBittorrent. You can also explicitly tell the agent to download a selected identifier, which invokes its `start_archive_download` tool. The direct endpoint is provided for testing and integration.
 
-The rights gate currently allows Internet Archive metadata that explicitly identifies public-domain status / no-known-copyright-restrictions or an allowlisted Creative Commons Public Domain Mark, CC0, CC BY, or CC BY-SA license. It deliberately does not treat a missing license or a generic "free" label as permission. This is a conservative initial policy and should be reviewed against the project's exact reuse requirements.
-
+The rights gate currently allows Internet Archive metadata that explicitly identifies public-domain status / no-known-copyright-restrictions or an allowlisted Creative Commons Public Domain Mark, CC0, CC BY, or CC BY-SA license. It deliberately does not treat a missing license or a generic "free" label as permission.
 ## Configuration
 
 See `.env.example`. Important variables:
