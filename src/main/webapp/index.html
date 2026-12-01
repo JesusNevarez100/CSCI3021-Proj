@@ -13,6 +13,10 @@
 .catalog{border-top:1px solid var(--line);padding-block:39px 58px;scroll-margin-top:12px}h2{font-size:clamp(1.85rem,4vw,2.7rem);line-height:1.1;letter-spacing:-.05em;margin:6px 0 10px}.sub{color:var(--muted);margin:0 0 21px}.controls{display:flex;align-items:end;justify-content:space-between;gap:14px;flex-wrap:wrap}.search{flex:1 1 240px;max-width:390px}.search label{display:block;margin-bottom:5px}.search input{width:100%;padding:10px 12px;background:var(--panel);border:1px solid #435158;border-radius:7px;color:var(--ink)}.chips{display:flex;gap:7px;flex-wrap:wrap}.chips button{border:1px solid #435158;background:transparent;color:var(--ink);padding:8px 12px;border-radius:7px;font-size:.86rem}.chips button[aria-pressed=true]{background:#23433a;color:var(--mint);border-color:#629b88}.count{margin:13px 0;color:var(--muted);font-size:.85rem}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:start}.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:17px}.card h3{margin:9px 0 5px;font-size:1.18rem;letter-spacing:-.025em}.card p{color:var(--muted);margin:0 0 12px;font-size:.9rem}.card .meta{min-height:2.9em}.card details{border-top:1px solid var(--line);padding-top:10px}.card summary{color:var(--mint);cursor:pointer;font-size:.86rem;font-weight:700}.card details p{margin:9px 0 0}.badge{display:inline-block;background:#223732;padding:4px 8px;border-radius:4px}
 .guide{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;padding:26px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:48px}.guide ol{margin:0;padding-left:22px;color:var(--muted)}.guide li{padding:4px 0}.guide strong{color:var(--ink)}footer{border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}.skip{position:absolute;left:12px;top:12px;transform:translateY(-150%);z-index:2}.skip:focus{transform:none}
+
+.auth-panel{border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:15px}.auth-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.auth-form input{width:100%;padding:9px 11px;background:#10191b;color:var(--ink);border:1px solid #435158;border-radius:7px}.auth-form .agent-toolbar{grid-column:1/-1;margin:5px 0 0}
+.agent-panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px;max-width:850px}.agent-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.secondary{background:transparent;border:1px solid #435158;color:var(--ink);padding:8px 11px;border-radius:7px}.secondary:hover{border-color:var(--mint);color:var(--mint)}.agent-form{display:grid;gap:9px}.agent-form textarea{width:100%;resize:vertical;min-height:85px;background:#10191b;color:var(--ink);border:1px solid #435158;border-radius:7px;padding:12px;font:inherit}.agent-form .cta{justify-self:start;border:0;cursor:pointer;font:inherit;font-weight:800}.agent-reply{white-space:pre-wrap;line-height:1.6;border:1px solid var(--line);border-radius:8px;padding:15px;margin-top:14px;background:#10191b}.downloads-panel{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}.downloads-panel h3{margin:0 0 9px}.downloads-panel ul{margin:0;padding-left:20px;color:var(--muted)}.downloads-panel li{padding:4px 0}
+
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding-block:45px 34px}.visual{max-width:440px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.guide{grid-template-columns:1fr;gap:12px}}
 @media(max-width:475px){.wrap{width:calc(100% - 32px)}.top .wrap{gap:10px}.top nav{order:3;width:100%}.cards{grid-template-columns:1fr}.card .meta{min-height:0}.guide{padding:19px}}
 </style>
@@ -21,7 +25,7 @@
 <a class="skip cta" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
 <a class="brand" href="/"><b aria-hidden="true">◈</b>OpenRelay</a>
-<nav aria-label="Main"><a href="#catalog">Browse files</a><a href="#guide">Download guide</a></nav>
+<nav aria-label="Main"><a href="#agent">Ask OpenRelay</a><a href="#catalog">Browse files</a><a href="#guide">Download guide</a></nav>
 <a class="mono github-link" href="https://github.com/JesusNevarez100/CSCI3031-Proj">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
 <main class="wrap" id="main">
@@ -46,6 +50,40 @@
 <div class="caption mono"><span>Peer-to-peer</span><span>Discovery / metadata</span></div>
 </div>
 </section>
+
+<section class="catalog" id="agent" aria-labelledby="agent-title">
+  <p class="mono">02 / Agentic discovery</p>
+  <h2 id="agent-title">Ask OpenRelay</h2>
+  <p class="sub">Describe the kind of openly reusable media you're looking for. OpenRelay can search Internet Archive, inspect item metadata, and submit a selected item to the server-side torrent client when you ask it to download.</p>
+  <div class="agent-panel">
+    <div class="auth-panel">
+      <form id="auth-form" class="auth-form">
+        <label class="mono" for="auth-identifier">Username or email</label>
+        <input id="auth-identifier" required autocomplete="username" placeholder="Username or email">
+        <label class="mono" for="auth-password">Password</label>
+        <input id="auth-password" type="password" required minlength="10" autocomplete="current-password" placeholder="At least 10 characters">
+        <label class="mono" for="auth-email">Email (registration only)</label>
+        <input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com">
+        <div class="agent-toolbar"><button type="submit" class="secondary" data-auth-action="login">Sign in</button><button type="submit" class="secondary" data-auth-action="register">Create account</button><button type="button" id="sign-out" class="secondary">Sign out</button><button type="button" id="dev-login" class="secondary">Development test session</button></div>
+      </form>
+      <p id="auth-status" class="count" role="status">Sign in or create an account to use OpenRelay.</p>
+    </div>
+    <div class="agent-toolbar"><button type="button" id="refresh-downloads" class="secondary">Refresh my downloads</button></div>
+    <form id="agent-form" class="agent-form">
+      <label class="mono" for="agent-message">What are you looking for?</label>
+      <textarea id="agent-message" rows="3" maxlength="4000" required placeholder="For example: Find me a silent-era Charlie Chaplin comedy that is public domain."></textarea>
+      <button class="cta" type="submit" id="agent-submit">Ask OpenRelay ↗</button>
+    </form>
+    <p id="agent-status" class="count" role="status">Sign in to use the agent. The development session button works only when ENABLE_DEV_LOGIN=true.</p>
+    <div id="agent-reply" class="agent-reply" aria-live="polite" hidden></div>
+    <div id="agent-actions" class="agent-toolbar" hidden></div>
+    <div class="downloads-panel">
+      <h3>My downloads</h3>
+      <ul id="downloads-list"><li class="sub">Sign in and refresh to view your saved downloads.</li></ul>
+    </div>
+  </div>
+</section>
+
 <section class="catalog" id="catalog" aria-labelledby="catalog-title">
 <p class="mono">02 / Explore</p>
 <h2 id="catalog-title">Sample catalog</h2>
@@ -116,6 +154,135 @@ for (const button of filters) {
   });
 }
 updateCatalog();
+
+const agentForm = document.querySelector('#agent-form');
+const agentMessage = document.querySelector('#agent-message');
+const agentStatus = document.querySelector('#agent-status');
+const agentReply = document.querySelector('#agent-reply');
+const agentActions = document.querySelector('#agent-actions');
+const agentSubmit = document.querySelector('#agent-submit');
+const downloadsList = document.querySelector('#downloads-list');
+
+let authAction = 'login';
+document.querySelectorAll('[data-auth-action]').forEach(button => button.addEventListener('click', () => { authAction = button.dataset.authAction; }));
+document.querySelector('#auth-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const identifier = document.querySelector('#auth-identifier').value.trim();
+  const password = document.querySelector('#auth-password').value;
+  const email = document.querySelector('#auth-email').value.trim();
+  const payload = authAction === 'register' ? {username:identifier,email,password} : {identifier,password};
+  const authStatus = document.querySelector('#auth-status');
+  try {
+    const response = await fetch('/api/auth/' + authAction, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    const data = await response.json(); if (!response.ok) throw new Error(data.error || 'Authentication failed.');
+    authStatus.textContent = data.message + ' Signed in as ' + data.username + '.'; loadDownloads();
+  } catch (error) { authStatus.textContent = error.message; }
+});
+document.querySelector('#sign-out').addEventListener('click', async () => {
+  const response = await fetch('/api/auth/logout',{method:'POST'}); const data=await response.json();
+  document.querySelector('#auth-status').textContent = data.message; downloadsList.replaceChildren();
+});
+document.querySelector('#dev-login').addEventListener('click', async () => {
+  const authStatus = document.querySelector('#auth-status'); authStatus.textContent = 'Creating development session…';
+  try {
+    const response = await fetch('/api/dev/test-login', {method:'POST'});
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Development login is disabled. Set ENABLE_DEV_LOGIN=true in .env.');
+    authStatus.textContent = 'Development session created for test user 1.'; loadDownloads();
+  } catch (error) { authStatus.textContent = error.message; }
+});
+
+agentForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const message = agentMessage.value.trim();
+  if (!message) return;
+  agentSubmit.disabled = true; agentStatus.textContent = 'OpenRelay is searching…';
+  agentReply.hidden = true;
+  try {
+    const response = await fetch('/api/agent/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message})});
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Agent request failed.');
+    agentReply.textContent = data.reply; agentReply.hidden = false; agentStatus.textContent = 'Response received.';
+    renderArchiveDownloadActions(data.reply || '');
+    loadDownloads();
+  } catch (error) { agentStatus.textContent = error.message; }
+  finally { agentSubmit.disabled = false; }
+});
+
+document.querySelector('#refresh-downloads').addEventListener('click', loadDownloads);
+
+// Turn explicit Internet Archive identifiers in the agent's answer into real
+// actions. The server independently re-fetches metadata and enforces its
+// rights policy before qBittorrent receives anything.
+function renderArchiveDownloadActions(reply) {
+  agentActions.replaceChildren();
+  const found = new Set();
+  const pattern = /\bIdentifier\s*:\s*\**\s*(?:`([^`]+)`|([A-Za-z0-9][A-Za-z0-9._-]{0,99}))/gi;
+  for (const match of reply.matchAll(pattern)) {
+    const identifier = (match[1] || match[2] || '').trim();
+    if (!identifier || found.has(identifier)) continue;
+    found.add(identifier);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'secondary';
+    button.textContent = `Download ${identifier}`;
+    button.addEventListener('click', () => startArchiveDownload(identifier, button));
+    agentActions.append(button);
+  }
+  agentActions.hidden = found.size === 0;
+}
+
+async function startArchiveDownload(identifier, button) {
+  button.disabled = true;
+  const originalLabel = button.textContent;
+  button.textContent = 'Submitting…';
+  agentStatus.textContent = `Checking rights and submitting ${identifier} to qBittorrent…`;
+  try {
+    const response = await fetch('/api/archive/download', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({identifier})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.error || 'The download could not be started.');
+    button.textContent = data.alreadyRequested ? 'Already in your downloads' : 'Download queued';
+    agentStatus.textContent = data.alreadyRequested
+      ? 'This item is already in your download list.'
+      : `${data.title || identifier} was submitted to qBittorrent.`;
+    await loadDownloads();
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = originalLabel;
+    agentStatus.textContent = error.message;
+  }
+}
+
+async function loadDownloads() {
+  try {
+    const response = await fetch('/api/downloads');
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Sign in to view downloads.');
+    downloadsList.replaceChildren();
+    if (!data.downloads.length) { const li=document.createElement('li'); li.textContent='No downloads yet.'; downloadsList.append(li); return; }
+    for (const item of data.downloads) {
+      const li=document.createElement('li');
+      const progress = typeof item.progress === 'number' ? ` · ${item.progress.toFixed(1)}%` : '';
+      li.textContent=`${item.title} — ${item.status}${progress} `;
+      const filesResponse = await fetch(`/api/downloads/${item.downloadId}/files`);
+      if (filesResponse.ok) {
+        const filesData = await filesResponse.json();
+        for (const file of filesData.files || []) {
+          const link=document.createElement('a'); link.className='text-link';
+          link.href=`/api/downloads/${item.downloadId}/file?path=${encodeURIComponent(file.path)}`;
+          link.textContent=`Download ${file.path} (${Math.round(file.sizeBytes/1048576)} MB)`;
+          link.style.marginLeft='8px'; li.append(link);
+        }
+      }
+      downloadsList.append(li);
+    }
+  } catch (error) { downloadsList.replaceChildren(); const li=document.createElement('li'); li.textContent=error.message; downloadsList.append(li); }
+}
+
 </script>
 </body>
 </html>

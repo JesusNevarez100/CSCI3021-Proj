@@ -17,11 +17,18 @@ public class TestLoginServlet extends HttpServlet {
             HttpServletResponse response)
             throws IOException {
 
+        if (!"true".equalsIgnoreCase(System.getenv("ENABLE_DEV_LOGIN"))) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        // Development-only helper. Replace with real account authentication before production.
         // Create a new session or retrieve an existing one.
         HttpSession session = request.getSession(true);
 
         // Assign a test user ID.
         session.setAttribute("userId", 1);
+        session.setAttribute("username", "admin");
 
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");

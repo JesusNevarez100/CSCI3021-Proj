@@ -1,0 +1,13 @@
+.git
+.idea
+.vscode
+out
+build
+target
+node_modules
+data
+*.iml
+.DS_Store
+.env
+database/torrent.db
+*.zip

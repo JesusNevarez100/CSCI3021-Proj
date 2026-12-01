@@ -1,0 +1,57 @@
+services:
+  web:
+    build: .
+    container_name: openrelay-web
+    user: "${PUID:-1000}:${PGID:-1000}"
+    restart: unless-stopped
+    depends_on:
+      qbittorrent:
+        condition: service_healthy
+    environment:
+      DB_PATH: /data/torrent.db
+      QBITTORRENT_URL: http://qbittorrent:8080
+      QBITTORRENT_USERNAME: ${QBITTORRENT_USERNAME:-admin}
+      QBITTORRENT_PASSWORD: ${QBITTORRENT_PASSWORD:?Set QBITTORRENT_PASSWORD in .env}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openrouter/free}
+      ENABLE_DEV_LOGIN: ${ENABLE_DEV_LOGIN:-false}
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    volumes:
+      - ./data:/data
+      - downloads:/downloads:ro
+    networks: [openrelay]
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: openrelay-qbittorrent
+    restart: unless-stopped
+    environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-America/Denver}
+      WEBUI_PORT: 8080
+      TORRENTING_PORT: 6881
+    ports:
+      - "127.0.0.1:${QBITTORRENT_WEB_PORT:-8081}:8080"
+      - "${TORRENT_PORT:-6881}:6881"
+      - "${TORRENT_PORT:-6881}:6881/udp"
+    volumes:
+      - qbittorrent-config:/config
+      - ./qbittorrent/qBittorrent.conf:/config/qBittorrent/qBittorrent.conf
+      - downloads:/downloads
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/ >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+    networks: [openrelay]
+
+volumes:
+  qbittorrent-config:
+  downloads:
+
+networks:
+  openrelay:
+    driver: bridge

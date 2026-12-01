@@ -1,4 +1,25 @@
+cat > .gitignore <<'EOF'
+# Maven build output
+target/
+
+# IDE/compiler output
+out/
 build/
 .idea/
 *.iml
+
+# Runtime configuration and secrets
+.env
+
+# Runtime database and downloaded data
+data/
+database/torrent.db
+
+# Downloaded archives and duplicate project copies
+*.zip
+CSCI3021-Proj-openrouter/
+
+# Logs and OS files
+*.log
 .DS_Store
+EOF
