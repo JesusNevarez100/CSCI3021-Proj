@@ -15,7 +15,7 @@
 .guide{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;padding:26px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:48px}.guide ol{margin:0;padding-left:22px;color:var(--muted)}.guide li{padding:4px 0}.guide strong{color:var(--ink)}footer{border-top:1px solid var(--line);font-size:.82rem;color:var(--muted)}.skip{position:absolute;left:12px;top:12px;transform:translateY(-150%);z-index:2}.skip:focus{transform:none}
 
 .auth-panel{border-bottom:1px solid var(--line);padding-bottom:15px;margin-bottom:15px}.auth-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}.auth-form input{width:100%;padding:9px 11px;background:#10191b;color:var(--ink);border:1px solid #435158;border-radius:7px}.auth-form .agent-toolbar{grid-column:1/-1;margin:5px 0 0}
-.agent-panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px;max-width:850px}.agent-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.secondary{background:transparent;border:1px solid #435158;color:var(--ink);padding:8px 11px;border-radius:7px}.secondary:hover{border-color:var(--mint);color:var(--mint)}.agent-form{display:grid;gap:9px}.agent-form textarea{width:100%;resize:vertical;min-height:85px;background:#10191b;color:var(--ink);border:1px solid #435158;border-radius:7px;padding:12px;font:inherit}.agent-form .cta{justify-self:start;border:0;cursor:pointer;font:inherit;font-weight:800}.agent-reply{white-space:pre-wrap;line-height:1.6;border:1px solid var(--line);border-radius:8px;padding:15px;margin-top:14px;background:#10191b}.downloads-panel{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}.downloads-panel h3{margin:0 0 9px}.downloads-panel ul{margin:0;padding-left:20px;color:var(--muted)}.downloads-panel li{padding:4px 0}
+.agent-panel{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:20px;max-width:850px}.agent-toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}.secondary{background:transparent;border:1px solid #435158;color:var(--ink);padding:8px 11px;border-radius:7px}.secondary:hover{border-color:var(--mint);color:var(--mint)}.agent-form{display:grid;gap:9px}.agent-form textarea{width:100%;resize:vertical;min-height:85px;background:#10191b;color:var(--ink);border:1px solid #435158;border-radius:7px;padding:12px;font:inherit}.agent-form .cta{justify-self:start;border:0;cursor:pointer;font:inherit;font-weight:800}.agent-reply{line-height:1.7;border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-top:14px;background:#10191b;overflow-wrap:anywhere}.agent-reply p{margin:0 0 12px}.agent-reply p:last-child{margin-bottom:0}.agent-reply ul,.agent-reply ol{margin:7px 0 14px;padding-left:24px}.agent-reply li{padding:3px 0;color:var(--muted)}.agent-reply strong{color:var(--ink);font-weight:750}.agent-reply code{font: .88em var(--mono);background:#202b2d;border:1px solid #344448;border-radius:4px;padding:2px 5px;color:var(--mint)}.agent-reply h1,.agent-reply h2,.agent-reply h3{line-height:1.25;margin:16px 0 8px;color:var(--ink)}.agent-reply h1{font-size:1.35rem}.agent-reply h2{font-size:1.2rem}.agent-reply h3{font-size:1.05rem}.downloads-panel{border-top:1px solid var(--line);margin-top:20px;padding-top:15px}.downloads-panel h3{margin:0 0 9px}.downloads-panel ul{margin:0;padding-left:20px;color:var(--muted)}.downloads-panel li{padding:4px 0}
 
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding-block:45px 34px}.visual{max-width:440px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.guide{grid-template-columns:1fr;gap:12px}}
 @media(max-width:475px){.wrap{width:calc(100% - 32px)}.top .wrap{gap:10px}.top nav{order:3;width:100%}.cards{grid-template-columns:1fr}.card .meta{min-height:0}.guide{padding:19px}}
@@ -25,7 +25,7 @@
 <a class="skip cta" href="#main">Skip to content</a>
 <header class="top"><div class="wrap">
 <a class="brand" href="/"><b aria-hidden="true">◈</b>OpenRelay</a>
-<nav aria-label="Main"><a href="#agent">Ask OpenRelay</a><a href="#catalog">Browse files</a><a href="#guide">Download guide</a></nav>
+<nav aria-label="Main"><a href="#agent">Ask OpenRelay</a><a href="#guide">Download guide</a></nav>
 <a class="mono github-link" href="https://github.com/JesusNevarez100/CSCI3031-Proj">GitHub <span aria-hidden="true">↗</span></a>
 </div></header>
 <main class="wrap" id="main">
@@ -34,7 +34,7 @@
 <p class="mono">01 / Open file discovery</p>
 <h1 id="title">Find open files.<span>Know what’s inside.</span></h1>
 <p class="lede">Explore torrents for openly distributed software and media. Review the file type, source, and what to check before you download.</p>
-<a class="cta" href="#catalog">Browse sample catalog <span aria-hidden="true">↘</span></a>
+<a class="cta" href="#agent">Ask OpenRelay <span aria-hidden="true">↘</span></a>
 </div>
 <div class="visual" aria-hidden="true">
 <div class="caption mono"><span>Relay map</span><span>Fig. 01</span></div>
@@ -84,39 +84,6 @@
   </div>
 </section>
 
-<section class="catalog" id="catalog" aria-labelledby="catalog-title">
-<p class="mono">02 / Explore</p>
-<h2 id="catalog-title">Sample catalog</h2>
-<p class="sub">Try searching or filtering these examples. Listings are illustrative and have no live download links.</p>
-<div class="controls">
-<div class="search"><label class="mono" for="search">Search listings</label><input id="search" type="search" placeholder="Try Linux, ISO, or Blender" autocomplete="off"></div>
-<div class="chips" role="group" aria-label="Filter by category">
-<button type="button" data-filter="all" aria-pressed="true">All files</button>
-<button type="button" data-filter="linux" aria-pressed="false">Linux</button>
-<button type="button" data-filter="media" aria-pressed="false">Media</button>
-<button type="button" data-filter="data" aria-pressed="false">Data</button>
-</div>
-</div>
-<p id="count" class="count" role="status">3 listings</p>
-<div class="cards">
-<article class="card" data-category="linux">
-<span class="mono badge">Linux</span><h3>Debian installer</h3>
-<p class="meta">ISO image · 64-bit Linux</p>
-<details><summary>View details</summary><p><strong>Source to check:</strong> Debian Project.</p><p>Match the installer architecture and verify the image against Debian’s published checksum.</p></details>
-</article>
-<article class="card" data-category="media">
-<span class="mono badge">Media</span><h3>Big Buck Bunny</h3>
-<p class="meta">Video · Open animated short</p>
-<details><summary>View details</summary><p><strong>Source to check:</strong> Blender Foundation.</p><p>Compare the file format with the publisher’s release and review the license before sharing.</p></details>
-</article>
-<article class="card" data-category="data">
-<span class="mono badge">Data</span><h3>Wikipedia snapshot</h3>
-<p class="meta">Archive · Offline encyclopedia</p>
-<details><summary>View details</summary><p><strong>Source to check:</strong> Wikimedia.</p><p>Check the language, snapshot date, and storage requirements before opening an archive.</p></details>
-</article>
-</div>
-<p id="empty" class="sub" hidden>Try a different search or choose another category.</p>
-</section>
 <section class="guide" id="guide" aria-labelledby="guide-title">
 <div><span class="mono">03 / Download guide</span><h2 id="guide-title">Before you download</h2><p class="sub">Listing metadata helps you make a decision. It can’t guarantee a file is safe.</p></div>
 <ol><li><strong>Find the original publisher.</strong> Confirm that it authorizes distribution.</li><li><strong>Check the file details.</strong> Compare the format and version with the publisher’s release.</li><li><strong>Verify the download.</strong> Use a published checksum or signature when available.</li></ol>
@@ -124,37 +91,6 @@
 </main>
 <footer><div class="wrap"><span>OpenRelay · CSCI 3021 project</span><a class="text-link" href="#main">Back to top ↑</a></div></footer>
 <script>
-const search = document.querySelector('#search');
-const filters = [...document.querySelectorAll('[data-filter]')];
-const cards = [...document.querySelectorAll('[data-category]')];
-const count = document.querySelector('#count');
-const empty = document.querySelector('#empty');
-let category = 'all';
-
-function updateCatalog() {
-  const terms = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  let visible = 0;
-  for (const card of cards) {
-    const text = card.textContent.toLowerCase();
-    const matches = (category === 'all' || card.dataset.category === category)
-      && terms.every(term => text.includes(term));
-    card.hidden = !matches;
-    if (matches) visible++;
-  }
-  count.textContent = visible + (visible === 1 ? ' listing' : ' listings');
-  empty.hidden = visible !== 0;
-}
-
-search.addEventListener('input', updateCatalog);
-for (const button of filters) {
-  button.addEventListener('click', () => {
-    category = button.dataset.filter;
-    for (const filter of filters) filter.setAttribute('aria-pressed', String(filter === button));
-    updateCatalog();
-  });
-}
-updateCatalog();
-
 const agentForm = document.querySelector('#agent-form');
 const agentMessage = document.querySelector('#agent-message');
 const agentStatus = document.querySelector('#agent-status');
@@ -192,6 +128,87 @@ document.querySelector('#dev-login').addEventListener('click', async () => {
   } catch (error) { authStatus.textContent = error.message; }
 });
 
+
+// Render the model's Markdown as readable HTML. All model-provided text is
+// escaped before formatting so a model response cannot inject arbitrary HTML.
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[character]);
+}
+
+function renderInlineMarkdown(value) {
+  let text = escapeHtml(value);
+  // Inline code is protected first so other formatting does not alter it.
+  const codeSpans = [];
+  text = text.replace(/`([^`]+)`/g, (_, code) => {
+    const token = `@@CODE${codeSpans.length}@@`;
+    codeSpans.push(`<code>${code}</code>`);
+    return token;
+  });
+  text = text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/__(.+?)__/g, '<strong>$1</strong>')
+    .replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
+  return text.replace(/@@CODE(\d+)@@/g, (_, index) => codeSpans[Number(index)]);
+}
+
+function renderMarkdown(markdown) {
+  const lines = String(markdown || '').replace(/\r\n?/g, '\n').split('\n');
+  const output = [];
+  let paragraph = [];
+  let listType = null;
+
+  const flushParagraph = () => {
+    if (!paragraph.length) return;
+    output.push(`<p>${paragraph.map(renderInlineMarkdown).join('<br>')}</p>`);
+    paragraph = [];
+  };
+  const closeList = () => {
+    if (listType) output.push(`</${listType}>`);
+    listType = null;
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      flushParagraph();
+      closeList();
+      continue;
+    }
+
+    const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      closeList();
+      const level = heading[1].length;
+      output.push(`<h${level}>${renderInlineMarkdown(heading[2])}</h${level}>`);
+      continue;
+    }
+
+    const unordered = trimmed.match(/^[-*+]\s+(.+)$/);
+    const ordered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if (unordered || ordered) {
+      flushParagraph();
+      const nextType = unordered ? 'ul' : 'ol';
+      if (listType !== nextType) {
+        closeList();
+        output.push(`<${nextType}>`);
+        listType = nextType;
+      }
+      output.push(`<li>${renderInlineMarkdown((unordered || ordered)[1])}</li>`);
+      continue;
+    }
+
+    closeList();
+    paragraph.push(trimmed);
+  }
+
+  flushParagraph();
+  closeList();
+  return output.join('');
+}
+
 agentForm.addEventListener('submit', async event => {
   event.preventDefault();
   const message = agentMessage.value.trim();
@@ -202,7 +219,7 @@ agentForm.addEventListener('submit', async event => {
     const response = await fetch('/api/agent/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message})});
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || 'Agent request failed.');
-    agentReply.textContent = data.reply; agentReply.hidden = false; agentStatus.textContent = 'Response received.';
+    agentReply.innerHTML = renderMarkdown(data.reply); agentReply.hidden = false; agentStatus.textContent = 'Response received.';
     renderArchiveDownloadActions(data.reply || '');
     loadDownloads();
   } catch (error) { agentStatus.textContent = error.message; }
