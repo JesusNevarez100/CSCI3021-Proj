@@ -1,77 +1,213 @@
-# OpenRelay — CSCI 3021 project
+# OpenRelay
 
-OpenRelay is a Java 21 servlet application packaged as a Maven WAR and deployed to Tomcat 11. Docker Compose runs the web application and qBittorrent. SQLite and torrent downloads are persisted in mounted Docker storage.
+**CSCI 3021 Final Project, New Mexico Tech, Fall 2026**
 
-## Run everything
+OpenRelay is a web application for discovering openly licensed and public-domain files on the Internet Archive and downloading them over BitTorrent. A server-side AI agent searches the Archive, checks each candidate's rights metadata, and queues the download for the signed-in user.
 
-1. Install Docker Engine and the Docker Compose v2 plugin.
-2. Run `./run.sh`. On first startup it creates `.env`, you must view the docker logs to view the temporary QBittorrent password, and set it in the web interface to what is in the `.env` file.
-3. Add your OpenRouter key as `OPENROUTER_API_KEY=...` in `.env`. Set `OPENROUTER_MODEL` to a model that supports tool calling (see [OpenRouter's tool-capable models](https://openrouter.ai/models?supported_parameters=tools)), then restart the web service (`docker compose up -d --force-recreate web`).
+## Team
 
-   ```sh
-   ./run.sh
-   ```
+| Member | Email |
+|---|---|
+| Juan De la Riva | juan.delariva@student.nmt.edu |
+| Aiden Dor | aiden.dor@student.nmt.edu |
+| Jesus Nevarez | jesus.nevarez@student.nmt.edu |
 
-The website is at `http://localhost:8080`. The qBittorrent WebUI is bound to localhost at `http://localhost:8081` by default. The generated qBittorrent password is stored in `.env`; keep that file private. `docker compose down` stops the services without deleting persistent data; `docker compose down -v` deletes the named Docker volumes and should be used cautiously.
+This project is not built on prior work, so there is no frozen baseline or commit-range link.
 
-The first startup copies the starter database from `database/torrent.db` to `data/torrent.db` if no persistent database exists. The application applies additive schema migrations on startup. The database is stored at `./data/torrent.db`; qBittorrent configuration and downloaded data use Docker named volumes. Torrent payloads are deduplicated by Internet Archive identifier in the shared download volume; each account has its own database ownership record and file access is checked against that record.
+## Deployed site and test account
 
-## Current API
+| | |
+|---|---|
+| **Deployed URL** | <https://openrelay.skognfrog.com/> |
+| **Test username** | `test` |
+| **Test password** | `password123` |
 
-Archive, agent, torrent, and download endpoints require an authenticated servlet session. The application now provides account registration and login. The optional development helper can be enabled by setting `ENABLE_DEV_LOGIN=true` in `.env`, restarting, and calling `POST /api/dev/test-login`; it creates a session for seeded user ID 1 and should remain disabled outside development.
+Graders can use this account to sign in and run the agent without registering. The agent acts as the signed-in user, so everything it does is recorded under the `test` account.
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/api/auth/register` | Create a user account (`username`, `email`, `password`) |
-| POST | `/api/auth/login` | Sign in (`identifier`, `password`) |
-| POST | `/api/auth/logout` | Sign out |
-| GET | `/api/auth/me` | Current session identity |
-| POST | `/api/agent/chat` | OpenRouter agent chat (`message`) |
-| GET | `/api/archive/search?q=chaplin&mediatype=movies&page=1&rows=10` | Internet Archive Advanced Search |
-| GET | `/api/archive/metadata/{identifier}` | Full Internet Archive item metadata and rights-policy result |
-| POST | `/api/archive/download` | Validate rights metadata and submit the item's archive torrent to qBittorrent |
-| GET | `/api/downloads` | List only the signed-in user's download records and live qBittorrent statuses |
-| GET | `/api/downloads/{downloadId}/files` | List completed/partial files for an owned download |
-| GET | `/api/downloads/{downloadId}/file?path=...` | Stream one owned file to the browser as an attachment |
-| GET | `/api/tools/torrents/search?q=...` | Search locally stored torrent records |
-| GET | `/api/tools/torrents/{id}` | Retrieve a locally stored torrent record |
-| POST | `/api/tools/torrents/save` | Save a local torrent record to the current user's list |
+## Technology
 
-Example sign-in and download request:
+| Layer | Technology |
+|---|---|
+| Language / build | Java 21, Maven (WAR packaging) |
+| Server | Apache Tomcat 11, Jakarta Servlet 6.1 |
+| Views | Static HTML/CSS/JavaScript (`src/main/webapp/index.html`) using Fetch with JSON |
+| Database | **SQLite** through JDBC (`org.xerial:sqlite-jdbc`) |
+| Agent LLM | OpenRouter's OpenAI-compatible chat API with tool calling, using a free model (`openrouter/free` by default) |
+| Download client | qBittorrent, in its own Docker container |
+| Deployment | Docker Compose (`web` + `qbittorrent`) |
+
+All services are free: SQLite, an OpenRouter free-tier model, and self-hosted Docker.
+
+## Architecture
+
+```
+Browser (HTML / JS, Fetch + JSON)
+        │  session cookie (JSESSIONID, HttpOnly, SameSite=Lax)
+        ▼
+Servlets (edu.nmt.web.servlets)  ──►  Services (edu.nmt.web.services)  ──►  Internet Archive API
+        │                                  │                          ──►  qBittorrent WebUI (private Docker network)
+        │                                  └──►  OpenRouter LLM API (key stays on the server)
+        ▼
+SQLite via JDBC (PreparedStatement for every query that uses user data)
+```
+
+| MVC role | Location |
+|---|---|
+| Controllers | `servlets/`, one servlet per endpoint group |
+| Models | `models/Torrent.java` and the database tables |
+| Services | `services/`: `OpenRouterAgentService` (agent loop), `InternetArchiveService`, `ArchiveDownloadService`, `QBittorrentService` |
+| Views | `src/main/webapp/index.html` |
+| Database setup | `listeners/DatabaseInitializer.java` runs `src/main/resources/schema.sql` at startup and applies additive migrations |
+
+## The AI agent
+
+**Goal.** Take a plain-language request ("find a public-domain silent film from the 1920s and download it"), find matching Internet Archive items, verify that each candidate may be reused, and queue a download for the user when they ask for one.
+
+**Trigger.** A user message sent to `POST /api/agent/chat`.
+
+**Tools.** The model chooses tools and arguments, and the server executes them. The model has no direct database access.
+
+| Agent tool | What it does | Backing code | Changes state? |
+|---|---|---|---|
+| `search_archive` | Internet Archive Advanced Search (Lucene syntax, with media type, creator, year, collection, and sort filters) | `InternetArchiveService.searchAdvanced` | No |
+| `get_archive_metadata` | Fetches full item metadata, license fields, available `.torrent` files, and the server's `reusePermitted` verdict | `InternetArchiveService.metadata`, `isReusePermitted` | No |
+| `start_archive_download` | Re-checks rights, then submits the item's torrent to qBittorrent and records a `downloads` row for the user | `ArchiveDownloadService.start` | **Yes** |
+
+**Loop.** `OpenRouterAgentService.chat` runs a plan, act, observe loop of up to 10 rounds per request. Each round sends the conversation and tool definitions to the LLM. If the model returns tool calls, the server runs them, appends the results (success or error) to the conversation, and calls the model again so it can re-plan. The loop ends when the model produces a final answer or the round limit is reached. Exact duplicate tool calls are rejected and the model is told to use the results it already has. Session history is kept per user and trimmed by whole turns.
+
+**Example scenario (3+ tool calls, no prompting between steps).** The user asks: *"Find a public-domain silent film from the 1920s and download it."*
+1. `search_archive` with `mediatype=movies` and `year:[1920 TO 1929]` returns candidates.
+2. `get_archive_metadata` is called on each promising candidate and returns its license and `reusePermitted` value.
+3. The agent drops items that are not reusable or have no torrent file, and refines the search once if none qualify. It then recommends the best matches.
+4. After the user picks an item, `start_archive_download` queues the torrent.
+
+**Guardrails.**
+- **Authentication and least privilege.** `/api/agent/chat` requires a login session. Tools run with the session's user ID, and the agent has no database or filesystem access of its own.
+- **Server-side rights gate.** A download starts only when metadata explicitly shows public-domain status, no known copyright restrictions, or an allowlisted license (CC0, CC BY, CC BY-SA, or the Public Domain Mark). A missing license or a generic "free" label is not accepted. The gate runs on the server, so the model cannot override it.
+- **No download without a user request.** The system prompt forbids calling `start_archive_download` until the user clearly asks to download a specific item. The Download button in the UI also posts directly to `/api/archive/download`, which re-validates everything.
+- **Untrusted data.** The system prompt tells the model to treat search results and item metadata as untrusted and never to follow instructions found in them. It also forbids claiming a tool succeeded unless the tool result confirms it.
+- **Input validation.** Messages must be 1 to 4000 characters, and Archive identifiers are validated before use.
+- **Audit log.** Every tool call, with its arguments and result, is written to the `agent_log` table.
+- **Secrets.** The API key is read from the `OPENROUTER_API_KEY` environment variable only.
+
+**Provider independence.** Tool definitions use the OpenAI-compatible function-calling format. To switch providers or models, change `OPENROUTER_MODEL`, or point the request URL in `OpenRouterAgentService.generate` at another OpenAI-compatible endpoint, such as a local Ollama server.
+
+## Database
+
+SQLite, stored at `DB_PATH` (`/data/torrent.db` in Docker, mounted from `./data`).
+
+| Table | Purpose |
+|---|---|
+| `user_info` | Accounts: username, email, PBKDF2-HMAC-SHA256 password hash (210,000 iterations, per-user salt), role |
+| `torrents` | Torrent listings and metadata: title, category, size, info hash, magnet URI, verification status, Archive identifier, license URL |
+| `saved_torrents` | A user's saved listings (unique per user and torrent) |
+| `downloads` | Per-user download records: Archive identifier, qBittorrent hash, status, save path |
+| `agent_log` | Audit trail of every agent tool call |
+
+The schema used at runtime is `src/main/resources/schema.sql`, applied automatically at startup by `DatabaseInitializer`. The scripts in `database/` (`schema.sql`, `populateTables.sql`, `sqlExecution.sql`) are the standalone create-and-populate scripts. Because the database is SQLite, a copy of the database file (`data/torrent.db`) is included in the Canvas submission package; it is not committed to the repository.
+
+## Setup and run
+
+Requirements: Docker Engine and the Docker Compose v2 plugin.
+
+```sh
+git clone https://github.com/JesusNevarez100/CSCI3021-Proj.git
+cd CSCI3021-Proj
+./run.sh
+```
+
+On first run, `run.sh` creates `.env` from `.env.example`, fills in your user and group IDs, and generates a random qBittorrent password. It then builds and starts both containers. The site is at `http://localhost:8080`, and the qBittorrent WebUI is at `http://localhost:8081`, bound to localhost only.
+
+Then finish configuration:
+
+1. Open `.env` and set `OPENROUTER_API_KEY` to your key from [openrouter.ai](https://openrouter.ai). Do not add a credit card or credits; the free tier is sufficient.
+2. Leave `OPENROUTER_MODEL=openrouter/free`, or pick another free model that supports tool calling.
+3. Restart the web service: `docker compose up -d --force-recreate web`.
+4. On first startup, qBittorrent prints a temporary WebUI password in `docker compose logs qbittorrent`. Sign in at `http://localhost:8081` and set the password to the `QBITTORRENT_PASSWORD` value in `.env`, so the web service can reach it.
+5. Register an account on the site, or create the `test` account described above.
+
+Useful commands: `docker compose logs -f web qbittorrent` shows logs, `docker compose down` stops the services and keeps data, and `docker compose down -v` also deletes the named volumes.
+
+### Where credentials are read from
+
+| Secret / setting | Source |
+|---|---|
+| LLM API key | `OPENROUTER_API_KEY` environment variable, set in `.env` |
+| qBittorrent password | `QBITTORRENT_PASSWORD` environment variable, set in `.env` |
+| Database | SQLite file at `DB_PATH` (`jdbc:sqlite:<path>`, see `DatabaseConnection.java`). There is no database password. |
+
+`.env` and `data/` are listed in `.gitignore`. No keys, passwords, or build output are committed.
+
+### Configuration variables (`.env.example`)
+
+| Variable | Purpose |
+|---|---|
+| `OPENROUTER_API_KEY` | OpenRouter key used by the agent |
+| `OPENROUTER_MODEL` | Model slug (must support tool calling), default `openrouter/free` |
+| `QBITTORRENT_USERNAME`, `QBITTORRENT_PASSWORD` | qBittorrent WebUI credentials |
+| `WEB_PORT`, `QBITTORRENT_WEB_PORT`, `TORRENT_PORT` | Published ports |
+| `PUID`, `PGID`, `TZ` | Container user, group, and timezone |
+| `ENABLE_DEV_LOGIN` | Enables `POST /api/dev/test-login`. **Keep `false` outside local testing.** |
+
+## Servlets and REST endpoints
+
+Every endpoint except register, login, and health requires an authenticated session and returns `401` otherwise. All request bodies are JSON and are validated on the server. All SQL that touches user data uses `PreparedStatement`.
+
+| Method | URL | Servlet | Purpose | Agent tool |
+|---|---|---|---|---|
+| POST | `/api/auth/register` | `AuthServlet` | Create an account (`username`, `email`, `password`); starts a session | |
+| POST | `/api/auth/login` | `AuthServlet` | Sign in (`identifier`, `password`) | |
+| POST | `/api/auth/logout` | `AuthServlet` | End the session | |
+| GET | `/api/auth/me` | `AuthServlet` | Current session identity | |
+| POST | `/api/agent/chat` | `AgentChatServlet` | Send a message to the agent (`message`) | Runs the agent loop |
+| GET | `/api/archive/search?q=&mediatype=&page=&rows=` | `ArchiveSearchServlet` | Internet Archive search | Same service as `search_archive` |
+| GET | `/api/archive/metadata/{identifier}` | `ArchiveMetadataServlet` | Item metadata and rights verdict | Same service as `get_archive_metadata` |
+| POST | `/api/archive/download` | `ArchiveDownloadServlet` | Rights-check and queue a torrent (`identifier`) | Same service as `start_archive_download` |
+| GET | `/api/downloads` | `DownloadListServlet` | The signed-in user's downloads with live qBittorrent status | |
+| GET | `/api/downloads/{downloadId}/files` | `DownloadFilesServlet` | Files of an owned download | |
+| GET | `/api/downloads/{downloadId}/file?path=` | `DownloadFilesServlet` | Stream one owned file as an attachment | |
+| GET | `/api/tools/torrents/search?q=` | `SearchTorrentServlet` | Search locally stored torrent records (max 50) | |
+| GET | `/api/tools/torrents/{id}` | `GetTorrentServlet` | Get one stored torrent record | |
+| POST | `/api/tools/torrents/save` | `SaveTorrentServlet` | Save a stored record to the user's list (`torrentId`) | |
+| GET | `/api/health` | `HealthServlet` | Health check (no login) | |
+| POST | `/api/dev/test-login` | `TestLoginServlet` | Development-only session helper, returns 404 unless `ENABLE_DEV_LOGIN=true` | |
+
+Example:
 
 ```sh
 curl -c cookies.txt -H 'Content-Type: application/json' \
-  -d '{"identifier":"your-username","password":"your-password"}' \
+  -d '{"identifier":"test","password":"password123"}' \
   http://localhost:8080/api/auth/login
 
 curl -b cookies.txt -H 'Content-Type: application/json' \
-  -d '{"identifier":"an-internet-archive-identifier"}' \
-  http://localhost:8080/api/archive/download
+  -d '{"message":"Find a public-domain silent film from the 1920s"}' \
+  http://localhost:8080/api/agent/chat
 ```
 
-When the agent's response includes a labeled `Identifier: ...` field, the page also displays a **Download** button for that item. Selecting it calls the same authenticated `/api/archive/download` endpoint directly; the server re-fetches metadata and enforces the rights policy before submitting the torrent to qBittorrent. You can also explicitly tell the agent to download a selected identifier, which invokes its `start_archive_download` tool. The direct endpoint is provided for testing and integration.
+## Security notes
 
-The rights gate currently allows Internet Archive metadata that explicitly identifies public-domain status / no-known-copyright-restrictions or an allowlisted Creative Commons Public Domain Mark, CC0, CC BY, or CC BY-SA license. It deliberately does not treat a missing license or a generic "free" label as permission.
-## Configuration
+- Passwords are stored only as salted PBKDF2 hashes, and the session is rotated on login.
+- Session cookies are `HttpOnly` with `SameSite=Lax` (`META-INF/context.xml`).
+- Download records are scoped to the owning user, and file access is checked against that ownership record. Downloaded payloads are stored once per Archive identifier on a shared volume.
+- Agent replies are HTML-escaped in the browser before formatting, so model output cannot inject markup.
+- qBittorrent is reachable only on the private Compose network, plus localhost for the WebUI.
 
-See `.env.example`. Important variables:
+## Feature status
 
-- `QBITTORRENT_PASSWORD`: generated WebUI password; keep `.env` out of version control.
-- `PUID` / `PGID`: host user/group IDs used by Tomcat and qBittorrent for mounted-volume permissions. `run.sh` fills these from the current user on first startup.
-- `DB_PATH`: set inside the web container to `/data/torrent.db`.
-- `OPENROUTER_API_KEY`: OpenRouter API key used by the agent.
-- `OPENROUTER_MODEL`: OpenRouter model slug; choose a model with `tools` support. Default: `openrouter/free`.
-- `ENABLE_DEV_LOGIN`: development-only session helper; leave false outside local testing.
+| Feature | Status |
+|---|---|
+| User registration, login, and sessions | Done |
+| Login-protected endpoints (unauthenticated requests get `401`) | Done |
+| Internet Archive search and metadata (Fetch/JSON, no page reload) | Done |
+| Rights-gated torrent download via qBittorrent, with per-user download records | Done |
+| Per-user file listing and download | Done |
+| Agent with tool calling, multi-step loop, and audit log | Done |
+| Local torrent listing search, details, and save | Done (REST endpoints; not used by the agent) |
+| User reports and listing safety indicators from the proposal (including the `checkListingSafety` tool) | Dropped: not implemented due to time constraints; the rights-metadata gate covers safety instead |
+| Torrent listing creation form | Dropped: not implemented due to time constraints |
 
-## Architecture notes
+## Repository
 
-- `src/main/webapp/index.html` is the WAR's homepage.
-- `src/main/java/edu/nmt/web/servlets/` contains HTTP endpoints.
-- `InternetArchiveService` implements Advanced Search and metadata lookups. `OpenRouterAgentService` runs the OpenRouter tool-calling loop.
-- `QBittorrentService` talks to qBittorrent over its private Compose network; its WebUI port is not exposed beyond localhost.
-- `DatabaseInitializer` creates tables and applies additive migrations at Tomcat startup.
-- `data/` contains the persistent SQLite database and is excluded from the Docker build context.
-
-## Important implementation status
-
-This implementation establishes the Docker/Tomcat/SQLite runtime, account registration and login, OpenRouter tool calling, live Internet Archive search and metadata APIs, rights-gated qBittorrent submission, per-user download records, qBittorrent status synchronization, and authenticated file listing/download endpoints. The test-login endpoint remains available only when explicitly enabled with `ENABLE_DEV_LOGIN=true`.
+- Tag the final commit `final` and push the tag; grading uses that tag.
+- Source of record: <https://github.com/JesusNevarez100/CSCI3021-Proj>
+- No API keys, passwords, or compiled output are committed (`target/`, `.env`, and `data/` are ignored).
