@@ -1,5 +1,5 @@
 # OpenRelay
-
+<!-- final -->
 **CSCI 3021 Final Project, New Mexico Tech, Fall 2026**
 
 OpenRelay is a web application for discovering openly licensed and public-domain files on the Internet Archive and downloading them over BitTorrent. A server-side AI agent searches the Archive, checks each candidate's rights metadata, and queues the download for the signed-in user.
