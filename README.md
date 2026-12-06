@@ -32,7 +32,7 @@ Graders can use this account to sign in and run the agent without registering. T
 | Server | Apache Tomcat 11, Jakarta Servlet 6.1 |
 | Views | Static HTML/CSS/JavaScript (`src/main/webapp/index.html`) using Fetch with JSON |
 | Database | **SQLite** through JDBC (`org.xerial:sqlite-jdbc`) |
-| Agent LLM | OpenRouter's OpenAI-compatible chat API with tool calling, using a free model (`openrouter/free` by default) |
+| Agent LLM | OpenRouter's OpenAI-compatible chat API with tool calling, using a free model (`openrouter/free` by default, model agnostic) |
 | Download client | qBittorrent, in its own Docker container |
 | Deployment | Docker Compose (`web` + `qbittorrent`) |
 
@@ -61,7 +61,7 @@ SQLite via JDBC (PreparedStatement for every query that uses user data)
 
 ## The AI agent
 
-**Goal.** Take a plain-language request ("find a public-domain silent film from the 1920s and download it"), find matching Internet Archive items, verify that each candidate may be reused, and queue a download for the user when they ask for one.
+**Goal.** Take a plain-language request ("find a public-domain silent film from the 1920s and download it"), find matching Internet Archive items, verify that each candidate may be reused, and queue a download for the user when they ask for one through either the chat window or a button.
 
 **Trigger.** A user message sent to `POST /api/agent/chat`.
 
@@ -120,7 +120,7 @@ On first run, `run.sh` creates `.env` from `.env.example`, fills in your user an
 
 Then finish configuration:
 
-1. Open `.env` and set `OPENROUTER_API_KEY` to your key from [openrouter.ai](https://openrouter.ai). Do not add a credit card or credits; the free tier is sufficient.
+1. Open `.env` and set `OPENROUTER_API_KEY` to your key from [openrouter.ai](https://openrouter.ai). The free tier is sufficient.
 2. Leave `OPENROUTER_MODEL=openrouter/free`, or pick another free model that supports tool calling.
 3. Restart the web service: `docker compose up -d --force-recreate web`.
 4. On first startup, qBittorrent prints a temporary WebUI password in `docker compose logs qbittorrent`. Sign in at `http://localhost:8081` and set the password to the `QBITTORRENT_PASSWORD` value in `.env`, so the web service can reach it.
@@ -206,8 +206,3 @@ curl -b cookies.txt -H 'Content-Type: application/json' \
 | User reports and listing safety indicators from the proposal (including the `checkListingSafety` tool) | Dropped: not implemented due to time constraints; the rights-metadata gate covers safety instead |
 | Torrent listing creation form | Dropped: not implemented due to time constraints |
 
-## Repository
-
-- Tag the final commit `final` and push the tag; grading uses that tag.
-- Source of record: <https://github.com/JesusNevarez100/CSCI3021-Proj>
-- No API keys, passwords, or compiled output are committed (`target/`, `.env`, and `data/` are ignored).
